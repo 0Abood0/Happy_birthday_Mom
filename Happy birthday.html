@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>عيد ميلاد سعيد 🎂</title>
+<style>
+  :root { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: inherit; }
+
+body {
+margin: 0;
+padding: 0;
+background-color: #ffd6e7;
+font-family: "Cairo", sans-serif;
+overflow: hidden;
+text-align: center;
+-webkit-text-size-adjust: 100%;
+}
+
+#start-btn {
+margin-top: 40vh;
+padding: 18px 36px;
+background-color: #ff69b4;
+color: white;
+border: none;
+border-radius: 30px;
+font-size: 20px;
+font-weight: 700;
+cursor: pointer;
+box-shadow: 0 0 20px #ff69b4;
+animation: glow 1.5s infinite alternate;
+}
+@keyframes glow {
+from { box-shadow: 0 0 8px #ff9ecb; }
+to { box-shadow: 0 0 22px #ff3b9c; }
+}
+
+/* الظرف */
+#envelope {
+display: none;
+width: 18vw;
+min-width: 90px;
+max-width: 140px;
+height: auto;
+aspect-ratio: 3/2;
+background: #fff0f5;
+border: 2px solid #ff9ecb;
+border-radius: 8px;
+position: fixed;
+top: 38vh;
+left: 50%;
+transform: translateX(-50%);
+cursor: pointer;
+z-index: 999;
+box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+
+/* رسالة */
+#letter {
+display: none;
+position: fixed;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+width: calc(100% - 40px);
+max-width: 420px;
+background: #fff;
+border-radius: 14px;
+padding: 18px 20px;
+font-size: 18px;
+color: #ff3366;
+box-shadow: 0 8px 30px rgba(0,0,0,0.32);
+line-height: 1.6;
+z-index: 10000;
+-webkit-backface-visibility: hidden;
+backface-visibility: hidden;
+}
+
+#back-btn {
+display: none;
+position: fixed;
+bottom: 28px;
+left: 50%;
+transform: translateX(-50%);
+padding: 12px 28px;
+background-color: #ff69b4;
+color: white;
+border: none;
+border-radius: 26px;
+font-size: 17px;
+cursor: pointer;
+box-shadow: 0 0 14px #ff69b4;
+z-index: 10001;
+}
+
+canvas {
+position: fixed;
+top: 0;
+left: 0;
+pointer-events: none;
+z-index: 1;
+}
+
+#sound-btn {
+position: fixed;
+top: 12px;
+right: 12px;
+background-color: rgba(255, 105, 180, 0.86);
+color: white;
+border: none;
+border-radius: 50%;
+width: 44px;
+height: 44px;
+font-size: 20px;
+display: none;
+z-index: 10002;
+box-shadow: 0 0 10px #ff69b4;
+}
+
+/* الزينة - دوائر متساقطة */
+.petal {
+position: fixed;
+top: -10px;
+background: red;
+border-radius: 50%;
+opacity: 0.7;
+pointer-events: none;
+animation: fall 5s linear infinite;
+z-index: 1;
+}
+
+@keyframes fall {
+to {
+transform: translateY(100vh) rotate(360deg);
+opacity: 0.3;
+}
+}
+
+/* تحسين قابلية اللمس */
+button { -webkit-tap-highlight-color: rgba(0,0,0,0); } </style>
+
+</head>
+<body>
+
+<button id="start-btn">اضغطي هنا غاليتي 💖</button>
+
+<div id="envelope" aria-label="ظرف معايدة"></div>
+
+<div id="letter" role="dialog" aria-live="polite">
+  كل عام وانتي بالف خير وصحة وسلامة وسعادة 🎉🎂🎊<br>
+  الله يخليلنا ياكي ويسلمك ويسعدك ❤️<br>
+  كل عام وانتي جوهرة حياتنا💎🌹<br>
+  جعل حياتك كلها فرح وسرور🤍<br>
+   عقبال المية سنة يا أغلى الناس 🎈💖
+</div>
+
+<button id="back-btn">🔙 العودة إلى الصفحة الرئيسية</button>
+
+<canvas id="fireworks"></canvas>
+
+<button id="sound-btn" aria-pressed="false">🔊</button>
+
+<audio id="bg-music" loop preload="auto">
+  <source src="اوفرلايز اطفي الشموع وتمني يا اجمل بنيه _ تاخذه لايك واشتراك فديتك🥺💙(MP3_160K).mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* عناصر */
+const startBtn = document.getElementById('start-btn');
+const envelope = document.getElementById('envelope');
+const letter = document.getElementById('letter');
+const backBtn = document.getElementById('back-btn');
+const soundBtn = document.getElementById('sound-btn');
+const bgMusic = document.getElementById('bg-music');
+const canvas = document.getElementById('fireworks');
+const ctx = canvas.getContext('2d');
+
+/* اجعل الكanvas يحسب الحجم الصحيح */
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 200));
+
+/* ألعاب نارية */
+function fireworks() {
+  let particles = [];
+  function random(min, max) { return Math.random() * (max - min) + min; }
+
+  function createFirework() {
+    const x = random(50, canvas.width - 50);
+    const y = random(50, canvas.height / 2);
+    for (let i = 0; i < 50; i++) {
+      particles.push({
+        x, y,
+        vx: Math.cos((i * Math.PI * 2) / 50) * random(1.2, 4.5),
+        vy: Math.sin((i * Math.PI * 2) / 50) * random(1.2, 4.5),
+        alpha: 1,
+        size: random(2, 4),
+        color: `hsl(${Math.random() * 360}, 90%, 60%)`
+      });
+    }
+  }
+
+  function render() {
+    ctx.fillStyle = "rgba(0,0,0,0.12)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.alpha -= 0.02;
+      if (p.alpha <= 0) particles.splice(i, 1);
+      else {
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(render);
+  }
+
+  setInterval(createFirework, 700);
+  render();
+}
+
+/* الزينة - دوائر متساقطة */
+function createPetal() {
+  const petal = document.createElement('div');
+  petal.classList.add('petal');
+  petal.style.width = Math.random() * 10 + 10 + 'px';
+  petal.style.height = petal.style.width;
+  petal.style.left = Math.random() * 100 + 'vw';
+  petal.style.background = 'rgb(255,' + (100 + Math.random() * 100) + ',' + (150 + Math.random() * 100) + ')';
+  petal.style.animationDuration = (4 + Math.random() * 3) + 's';
+  document.body.appendChild(petal);
+  setTimeout(() => petal.remove(), 7000);
+}
+
+/* START */
+startBtn.addEventListener('click', () => {
+  startBtn.style.display = 'none';
+  envelope.style.display = 'block';
+  fireworks();
+  setInterval(createPetal, 200); // ← هنا الزينة
+  bgMusic.play().catch(() => {});
+  soundBtn.style.display = 'block';
+});
+
+/* فتح الظرف */
+envelope.addEventListener('click', () => {
+  envelope.style.display = 'none';
+  letter.style.display = 'block';
+  backBtn.style.display = 'block';
+  try { letter.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+});
+
+/* ✅ زر العودة (إعادة تشغيل الصفحة بالكامل) */
+backBtn.addEventListener('click', () => {
+  bgMusic.pause();
+  bgMusic.currentTime = 0;
+  location.reload();
+});
+
+/* زر الصوت */
+soundBtn.addEventListener('click', () => {
+  if (bgMusic.muted) {
+    bgMusic.muted = false;
+    soundBtn.textContent = '🔊';
+    soundBtn.setAttribute('aria-pressed', 'false');
+  } else {
+    bgMusic.muted = true;
+    soundBtn.textContent = '🔇';
+    soundBtn.setAttribute('aria-pressed', 'true');
+  }
+});
+</script>
+
+</body>
+</html>
